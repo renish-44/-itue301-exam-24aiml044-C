@@ -42,7 +42,13 @@ Clinic appointment booking application (MERN exam project).
 
 ## Backend Run Steps
 
-TBD
+```bash
+cd backend
+npm install
+cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
+npm run seed
+npm start
+```
 
 ## Frontend Run Steps
 
@@ -50,7 +56,8 @@ TBD
 
 ## Richardson Maturity Model
 
-TBD
+**Level 2 (HTTP Verbs & Status Codes over Resource URIs)**  
+The API organizes endpoints around resource nouns (`/api/v1/doctors`, `/api/v1/appointments`) and uses standard HTTP methods (`GET`, `POST`, `PATCH`) paired with semantic status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`). It does not include hypermedia/HATEOAS `_links` controls in responses, so it stops at Level 2 rather than Level 3.
 
 ## Bundle Size (Task 2)
 
