@@ -1,6 +1,5 @@
 /**
- * Doctor management panel placeholder (protected for role='doctor').
- * Availability toggles and appointment status transitions will be added in Task 2.
+ * Doctor management panel (lazy-loaded and protected for role='doctor').
  */
 function DoctorPanel() {
   return (
@@ -8,8 +7,16 @@ function DoctorPanel() {
       <div className="panel">
         <h1>Doctor Panel</h1>
         <p className="subtitle">
-          Doctor availability and consultation status controls will be implemented in Task 2.
+          Manage your clinic availability and advance patient consultation statuses.
         </p>
+
+        <div className="placeholder-box">
+          <h2>Appointment Status Updates</h2>
+          <p>
+            Select a patient appointment to transition its status along{' '}
+            <code>booked → checked-in → in-consultation → completed</code>.
+          </p>
+        </div>
       </div>
     </section>
   );

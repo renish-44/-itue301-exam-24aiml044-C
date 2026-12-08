@@ -66,7 +66,12 @@ The API organizes endpoints around resource nouns (`/api/v1/doctors`, `/api/v1/a
 
 ## Bundle Size (Task 2)
 
-TBD
+| Build | Main bundle size |
+| --- | --- |
+| Before lazy loading (`index-BeoKY1Il.js`) | 327.74 kB (gzip: 106.20 kB) |
+| After lazy loading (`index-DpsslLiM.js`) | 329.05 kB (gzip: 106.82 kB) |
+
+*Note:* With `React.lazy` + `Suspense`, Vite emitted a separate code-split chunk `dist/assets/DoctorPanel-B5QC4H-A.js` (`0.66 kB`, gzip: `0.36 kB`) that is only downloaded when a doctor visits `/doctor`. (The main bundle includes Vite's ~1.3 kB dynamic-import preload helper once lazy splitting is introduced, while `DoctorPanel` itself is split out.)
 
 ## Cache Timing (Task 5)
 

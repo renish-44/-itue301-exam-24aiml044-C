@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import client from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 const ALLOWED_SLOTS = [
   '09:00',
@@ -14,8 +16,8 @@ const ALLOWED_SLOTS = [
 
 /**
  * Appointment booking form with controlled inputs.
- * Loads doctors from GET /doctors and derives the payable fee directly during
- * render instead of storing duplicate derived state.
+ * Loads doctors from GET /doctors, derives payable fee during render,
+ * and submits bookings to POST /appointments (without sending fee).
  */
 function BookAppointmentPage() {
   const [doctors, setDoctors] = useState([]);
@@ -23,8 +25,14 @@ function BookAppointmentPage() {
   const [date, setDate] = useState('');
   const [timeSlot, setTimeSlot] = useState(ALLOWED_SLOTS[0]);
   const [visitType, setVisitType] = useState('in-person');
+
   const [loadError, setLoadError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let ignore = false;
@@ -46,7 +54,7 @@ function BookAppointmentPage() {
     };
   }, []);
 
-  // Derive payable fee during render so it is always in sync with selected doctor & visitType
+  // Derive payable fee during render so it stays in sync with selected doctor & visitType
   const selectedDoctor = doctors.find((d) => d._id === doctorId);
   const fee = selectedDoctor
     ? visitType === 'video'
@@ -54,10 +62,33 @@ function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Wire POST /api/v1/appointments submission in Task 2
-    setNotice('Booking submission will be wired in Task 2.');
+    setSubmitError('');
+    setSuccessMessage('');
+    setSubmitting(true);
+
+    try {
+      // Send only doctorId, date, timeSlot, visitType; fee is computed server-side
+      const res = await client.post(
+        '/appointments',
+        { doctorId, date, timeSlot, visitType },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      const created = res.data.data;
+      setSuccessMessage(`Booked! Appointment No: ${created.appointmentNo}`);
+    } catch (err) {
+      if (err.response?.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
+      setSubmitError(
+        err.response?.data?.message || 'Failed to book appointment. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -65,7 +96,8 @@ function BookAppointmentPage() {
       <div className="panel">
         <h1>Book Appointment</h1>
         {loadError && <div className="alert-error">{loadError}</div>}
-        {notice && <div className="alert-info">{notice}</div>}
+        {submitError && <div className="alert-error">{submitError}</div>}
+        {successMessage && <div className="alert-success">{successMessage}</div>}
 
         <form onSubmit={handleSubmit} className="form-stack">
           <label className="field">
@@ -123,8 +155,8 @@ function BookAppointmentPage() {
 
           <div className="fee-banner">Payable fee: ₹{fee}</div>
 
-          <button type="submit" className="btn btn-primary">
-            Book Appointment
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            {submitting ? 'Booking...' : 'Book Appointment'}
           </button>
         </form>
       </div>
