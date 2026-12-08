@@ -13,8 +13,15 @@ function mapDbError(err) {
     };
   }
 
-  // Handle MongoDB unique index violations (e.g., duplicate email or appointmentNo)
+  // Handle MongoDB unique index violations (e.g., duplicate email or concurrent slot clash)
   if (err.code === 11000) {
+    if (err.keyPattern && err.keyPattern.doctorId && err.keyPattern.timeSlot) {
+      return {
+        status: 409,
+        message: 'This slot is already booked',
+      };
+    }
+
     const duplicateField = err.keyPattern
       ? Object.keys(err.keyPattern)[0]
       : err.keyValue

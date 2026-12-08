@@ -50,8 +50,17 @@ const appointmentSchema = new mongoose.Schema(
   }
 );
 
-// Speeds up slot clash lookups for a specific doctor on a given date and timeSlot
-appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+// Unique partial index prevents double-booking the same doctor/date/timeSlot across concurrent
+// requests or multiple server instances while allowing cancelled slots to be booked again
+appointmentSchema.index(
+  { doctorId: 1, date: 1, timeSlot: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: { $in: ['booked', 'checked-in', 'in-consultation', 'completed'] },
+    },
+  }
+);
 
 // Speeds up fetching a patient's appointment history sorted newest-first
 appointmentSchema.index({ patientId: 1, date: -1 });

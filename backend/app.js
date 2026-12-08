@@ -11,7 +11,8 @@ const app = express();
 
 // Request logger first so every incoming request and response time is recorded
 app.use(requestLogger);
-app.use(cors());
+// Expose X-Cache header so browser clients (Task 2/5) can inspect cache HIT/MISS status
+app.use(cors({ exposedHeaders: ['X-Cache'] }));
 app.use(express.json());
 
 // Versioned REST API routes

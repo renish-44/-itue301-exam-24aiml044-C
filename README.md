@@ -65,8 +65,24 @@ TBD
 
 ## Cache Timing (Task 5)
 
-TBD
+| Request # | X-Cache | Response time (ms) |
+| --- | --- | --- |
+| 1 | MISS | ___ |
+| 2 | MISS | ___ |
+| 3 | MISS | ___ |
+| **Average (MISS)** | — | **___** |
+| 4 | HIT | ___ |
+| 5 | HIT | ___ |
+| 6 | HIT | ___ |
+| **Average (HIT)** | — | **___** |
+
+*Interpretation:* Cache HIT responses are served directly from in-memory `node-cache` (`___ ms` avg) compared to Cache MISS requests (`___ ms` avg) that must query MongoDB over the network, reducing latency by approximately ___%.
 
 ## Scaling Analysis (Task 5)
 
-TBD
+If MediSlot scales horizontally to 3 backend instances behind a load balancer:
+1. **`node-cache` is per-process:** invalidating `doctors:all` on one instance leaves stale data on the other two instances → replace `node-cache` with a shared external **Redis** cache.
+2. **In-process `EventEmitter` is ephemeral:** `'appointment-booked'` listeners run only in the originating instance and pending reminders are lost on crash → offload reminders to a durable **message queue** (e.g., BullMQ/Redis or RabbitMQ) consumed by worker processes.
+3. **`findOne`-then-`create` has a cross-instance race condition:** concurrent requests to different instances can both pass `findOne` → enforce uniqueness atomically in MongoDB via a **unique partial index** on `{ doctorId, date, timeSlot }` (for active statuses where `status != 'cancelled'`) or a transaction.
+
+Following **stateless service design**, application instances should hold no shared in-memory state; all shared cache, queue, and persistence state must live in external shared services so any instance can handle any request identically.
