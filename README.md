@@ -52,7 +52,12 @@ npm start
 
 ## Frontend Run Steps
 
-TBD
+```bash
+cd frontend
+npm install
+cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
+npm run dev
+```
 
 ## Richardson Maturity Model
 
